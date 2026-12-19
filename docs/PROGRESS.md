@@ -1,11 +1,18 @@
 # Progress
 
+## 2026-12-18 — Local Git connection corrected
+
+- Verified Git works outside the agent sandbox: `git version 2.50.1 (Apple Git-155)`. The earlier missing-tools diagnosis was incorrect; no developer tools repair was required.
+- Initialized this folder as its own repository, fetched the existing GitHub history, and set local `main` to track `origin/main` at https://github.com/ATgzh/fit-connect.git. Existing document contents were preserved.
+- The parent StartUp repository was not modified. Its previously staged copies of these documents remain outside this repository's scope.
+- Git operations may require approved access outside the sandbox. README.md now describes the connected checkout and normal Git commands.
+
 ## 2026-12-18 — Dedicated GitHub repository
 
 - The user created the public repository https://github.com/ATgzh/fit-connect and requested uploading this project.
-- Upload uses the GitHub connector because local Git fails with an invalid developer path: the selected Command Line Tools installation is missing `xcrun`. GitHub CLI is unavailable.
+- Initial upload used the GitHub connector after Git failed inside the sandbox. The later check above corrected the original diagnosis. GitHub CLI was unavailable.
 - The six project documents are the upload scope. No application implementation is included.
-- The local folder remains inside the existing StartUp repository, without a separate checkout or configured remote. Repair Command Line Tools and clone the dedicated repository outside StartUp before continuing development there. Clone commands are documented in README.md and have not been run.
+- At upload time the local folder was inside the existing StartUp repository without its own Git setup. The later connection step above supersedes that state.
 
 ## 2026-12-18 — Project preparation
 

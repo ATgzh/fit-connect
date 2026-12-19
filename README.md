@@ -18,13 +18,24 @@ Read AGENTS.md and docs/PROGRESS.md before continuing.
 
 ## GitHub repository
 
-The project repository is [ATgzh/fit-connect](https://github.com/ATgzh/fit-connect). The local folder is still inside the containing StartUp repository; it has not been initialized as a separate checkout. Local Git currently fails because the selected macOS Command Line Tools installation is missing `xcrun`.
+The project repository is [ATgzh/fit-connect](https://github.com/ATgzh/fit-connect). This folder is a separate Git repository with `origin` pointing to GitHub and local `main` tracking `origin/main`.
 
-After repairing Command Line Tools, clone the dedicated repository into a new folder outside the existing StartUp repository:
+Git works outside the agent sandbox. If the agent reports an `xcrun` error inside the sandbox, retry with approved access before diagnosing a missing installation.
+
+To get another checkout, run from your chosen projects directory:
 
 ```sh
 git clone https://github.com/ATgzh/fit-connect.git
 cd fit-connect
+```
+
+To check and publish changes from this folder:
+
+```sh
+git status
+git add README.md docs/PROGRESS.md
+git commit -m "Update project notes"
+git push
 ```
 
 ## Planned first milestone
