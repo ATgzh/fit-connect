@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Mux sample test</title>
+  <style>
+    body {
+      max-width: 34rem;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      font: 16px/1.6 system-ui;
+      color: #281f40;
+    }
+    select,
+    button,
+    input,
+    a {
+      font: inherit;
+      max-width: 100%;
+      margin: 6px 0;
+      padding: 8px;
+    }
+    video {
+      display: block;
+      background: #281f40;
+      width: 100%;
+      max-height: 50vh;
+    }
+    button {
+      color: white;
+      background: #5741b9;
+      border: none;
+      border-radius: 10px;
+    }
+    button:disabled {
+      opacity: 0.5;
+    }
+  </style>
+  <h1>Phone footage test</h1>
+  <p>
+    Only permitted samples in a Mux development environment. The first slot
+    requests a temporary master. Each upload goes directly to Mux.
+  </p>
+  <select aria-label="Sample" id="slot">
+    <option value="1">1 · Squat depth, 30 fps</option>
+    <option value="2">2 · Fast movement, 60 fps</option>
+    <option value="3">3 · Dim lighting</option>
+  </select>
+  <input aria-label="Sample video" type="file" accept="video/*" id="file" />
+  <p>
+    <label
+      ><input type="checkbox" id="ok" /> I have permission and checked account
+      limits.</label
+    >
+  </p>
+  <button id="send">Upload sample</button>
+  <button id="check">Check status / refresh</button>
+  <p role="status" id="msg">Select a short recording.</p>
+  <video controls playsinline muted></video>
+  <button id="slow">Half speed</button>
+  <a hidden id="master" rel="noreferrer" download="squat-master.mp4"
+    >Download master</a
+  >
+  <script>
+    const $ = (id) => document.getElementById(id),
+      video = document.querySelector("video");
+    const show = (text) => ($("msg").textContent = text);
+    const times = {};
+    function clearPlayer() {
+      video.removeAttribute("src");
+      video.load();
+      $("master").hidden = true;
+      $("master").removeAttribute("href");
+    }
+    $("slot").onchange = () => {
+      clearPlayer();
+      $("file").value = "";
+      $("ok").checked = false;
+      show("Check an existing slot or choose a sample.");
+    };
+    async function run(upload) {
+      const slot = $("slot").value,
+        file = $("file").files[0];
+      if (upload && (!file || !$("ok").checked))
+        return show("Choose footage and confirm permission first.");
+      clearPlayer();
+      $("send").disabled = $("check").disabled = $("slot").disabled = true;
+      try {
+        const res = await fetch(
+          "/samples/" + slot + (upload ? "" : "/status"),
+          { method: "POST" },
+        );
+        const data = await res.json();
+        if (!res.ok) return show(data.detail);
+        if (upload) {
+          show("Uploading…");
+          const start = performance.now();
+          const sent = await fetch(data.url, {
+            method: "PUT",
+            body: file,
+            headers: {
+              "Content-Type": file.type || "application/octet-stream",
+            },
+          });
+          if (!sent.ok) throw Error();
+          times[slot] = ((performance.now() - start) / 1000).toFixed(1);
+          show(
+            "Uploaded in " + times[slot] + " s. Check status for processing.",
+          );
+          return;
+        }
+        show(data.state);
+        if (data.src) {
+          const start = performance.now();
+          video.onloadeddata = () =>
+            show(
+              "First frame after playback request: " +
+                ((performance.now() - start) / 1000).toFixed(2) +
+                " s · " +
+                video.videoWidth +
+                " × " +
+                video.videoHeight,
+            );
+          video.onerror = () =>
+            show(
+              "Use a browser with native HLS playback or refresh the signed link.",
+            );
+          video.src = data.src;
+          if (data.export) {
+            $("master").href = data.export;
+            $("master").hidden = false;
+          }
+        }
+      } catch {
+        show(
+          "Request failed. Check status and the development dashboard before retrying.",
+        );
+      } finally {
+        $("send").disabled = $("check").disabled = $("slot").disabled = false;
+      }
+    }
+    $("send").onclick = () => run(true);
+    $("check").onclick = () => run(false);
+    $("slow").onclick = () => {
+      video.playbackRate = video.playbackRate === 1 ? 0.5 : 1;
+      $("slow").textContent =
+        video.playbackRate === 1 ? "Half speed" : "Normal speed";
+    };
+  </script>
+</html>

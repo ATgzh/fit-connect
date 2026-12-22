@@ -6,7 +6,7 @@ Read README.md, docs/PROGRESS.md, and FITNESS_COACHING_HANDOFF.md before changin
 
 - This is separate from the Steady investing app. Work inside this folder and preserve unrelated work.
 - The app has no official product name. Use fictional people and local sample data initially.
-- Build one milestone at a time, in small, testable steps. The next implementation milestone is the local client workout demo.
+- Build one milestone at a time, in small, testable steps. The local workout, coach and review demos are implemented. Read docs/PROGRESS.md for remaining device checks before starting connected work.
 - Explain major decisions, dependency choices, and data flow in plain language. Help Amlake understand and explain the code. After a working milestone, provide one small hands-on exercise.
 - Inspect existing files and Git status first. Verify current official documentation and compatible versions before installing dependencies.
 - Default stack: Expo, React Native, TypeScript under mobile/. Introduce FastAPI under api/ and Supabase migrations only when connected accounts are needed.

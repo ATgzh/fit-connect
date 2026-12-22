@@ -1,5 +1,25 @@
 # Progress
 
+## Current state
+
+The Expo SDK 58 app in `mobile/` implements local trainee workouts, editable coach templates, assignment, results and one timestamped clip review per set. The first connected provider is Mux. The separate [FastAPI sample tool](../tools/mux-sample/README.md) is ready for a development experiment. No provider accounts were provisioned and no footage was sent.
+
+**Verified on this Mac**
+
+- `npm test` passed five session and review tests. `npm run typecheck`, `npm run lint` and `npx expo export --platform all` passed in mobile. The iOS and Android results are bundle builds.
+- Chrome at phone size played bundled samples, navigated by touch swipes, retained edits, restored rest after reload, handled undo, completed nine sets and reset. A selected local MP4 played after reload. A reordered coach template reached the trainee and results returned to the coach.
+- In the running localhost preview, a set 3 squat review survived reload. Half speed worked, the note reopened at 8 seconds, and removing the review preserved the logged set and running rest.
+- The sample tool passed two mock tests with `.venv/bin/python -m unittest -v`. The installed FastAPI test client warns that its httpx adapter is deprecated.
+- `npm audit --omit=dev` reported 13 findings (11 high, 2 moderate) through Expo tooling dependencies minimatch and plist. npm proposed an incompatible SDK downgrade. Recheck upstream fixes before distribution.
+
+**Next task**
+
+Run the [README walkthrough](../README.md) on iOS and Android, including interruption, app termination, native file selection, silent autoplay and seek accuracy. No Xcode simulator, Android SDK or test phone was available here. Then test three permitted phone recordings with Mux in a development environment and export one master. Record measurements in [VIDEO_PLAN.md](VIDEO_PLAN.md). No live Mux credentials or appropriate phone footage were available. Leave the sheet blank until measured.
+
+Connected accounts, durable history, upload recovery, webhooks, authorization and pilot enrollment remain future work. Keep the local role switcher strictly for development.
+
+## Earlier project history
+
 ## 2026-12-18 — Local Git connection corrected
 
 - Verified Git works outside the agent sandbox: `git version 2.50.1 (Apple Git-155)`. The earlier missing-tools diagnosis was incorrect; no developer tools repair was required.
@@ -35,6 +55,4 @@ Limitations:
 - No app tests, playback checks, simulator runs, or device checks have run.
 - Tool availability does not establish compatibility with a future Expo version.
 
-Next task:
-
-When the user requests implementation, inspect this folder and Git status, verify current official Expo documentation and compatible versions, then implement Milestone 1 in small steps. Begin with the local workout data and independently testable session transitions. Follow the handoff's acceptance table and document exact launch commands and unverified device behavior.
+The local implementation above supersedes this preparation entry.
